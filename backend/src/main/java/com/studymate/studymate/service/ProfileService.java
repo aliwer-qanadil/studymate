@@ -113,7 +113,7 @@ public class ProfileService {
                 .toList();
     }
 
-    // The username starts as the student ID and can be changed here
+    // The username starts as "Student 12345" and can be changed here
     @Transactional
     public UserSummary changeUsername(Long userId, String newName) {
         User user = findUser(userId);
@@ -125,9 +125,8 @@ public class ProfileService {
         if (!name.matches("[\\p{L}\\p{N} ._-]+")) {
             throw badRequest("Username can only use letters, numbers, spaces, dots, dashes and underscores.");
         }
-        // All-digit names look like student IDs, so only your own ID is allowed.
-        // Otherwise someone could take the name a new student gets on their first login.
-        if (!name.matches(".*\\p{L}.*") && !name.equals(user.getStudentId())) {
+        // All-digit names look like student IDs, and everyone can see names
+        if (!name.matches(".*\\p{L}.*")) {
             throw badRequest("Username needs at least one letter.");
         }
         if (userRepository.existsByNameIgnoreCaseAndIdNot(name, userId)) {

@@ -11,6 +11,7 @@ RUN npm run build
 FROM nginx:1.29-alpine
 ENV PORT=80 \
     BACKEND_URL=http://backend:8080 \
+    PROXY_SECRET="" \
     NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY nginx/05-backend-url.envsh /docker-entrypoint.d/05-backend-url.envsh

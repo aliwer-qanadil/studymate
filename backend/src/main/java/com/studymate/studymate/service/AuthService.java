@@ -94,13 +94,23 @@ public class AuthService {
         codeRepository.delete(loginCode);
 
         User user = userRepository.findByEmail(email)
-                .orElseGet(() -> userRepository.save(new User(request.studentId(), email)));
+                .orElseGet(() -> userRepository.save(new User(unusedName(), email)));
 
         return new LoginResponse(user.getId(), user.getName(), sessionService.start(user.getId()));
     }
 
     public void logout(String token) {
         sessionService.end(token);
+    }
+
+    // Everyone can see names, so a new account doesn't start with the student ID: it leads to the email.
+    // The student can pick another name on the profile.
+    private String unusedName() {
+        String name;
+        do {
+            name = "Student " + (10_000 + random.nextInt(90_000));
+        } while (userRepository.existsByNameIgnoreCase(name));
+        return name;
     }
 
     private String emailOf(String studentId) {

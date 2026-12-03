@@ -22,6 +22,7 @@ import org.springframework.web.context.WebApplicationContext;
 import java.time.LocalDate;
 import java.util.UUID;
 
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
@@ -78,7 +79,8 @@ class CriticalFlowTests {
         String body = mvc.perform(post("/api/auth/verify-code").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"studentId\":\"" + studentId + "\",\"code\":\"" + code.getValue() + "\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value(studentId))
+                // Everyone can see the name, so it must not be the student ID
+                .andExpect(jsonPath("$.name").value(matchesPattern("Student \\d{5}")))
                 .andReturn().getResponse().getContentAsString();
 
         // The token works for this user's own data

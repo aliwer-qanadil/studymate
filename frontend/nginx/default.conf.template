@@ -5,11 +5,20 @@
 #   BACKEND_URL  where the API runs, without a trailing slash:
 #                http://backend:8080 in Docker Compose, or the backend's public address,
 #                e.g. https://studymate-api.onrender.com, when it is a separate cloud service
+#   PROXY_SECRET proves to the API that a request came through this website; empty locally
 
 # Keep https when a cloud load balancer in front of nginx already ended TLS
 map $http_x_forwarded_proto $forwarded_proto {
     default $http_x_forwarded_proto;
     ""      $scheme;
+}
+
+# The visitor's real address, for the login-code limit. Visitors can put fake addresses at the start
+# of X-Forwarded-For, but Render always adds three at the end: the visitor, Cloudflare, Render's router.
+# Without that header (Docker Compose) it is whoever connected to nginx.
+map $http_x_forwarded_for $visitor_ip {
+    default $remote_addr;
+    "~(?<visitor>[^, ]+), *[^, ]+, *[^, ]+$" $visitor;
 }
 
 server {
@@ -42,7 +51,11 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $forwarded_proto;
-        proxy_read_timeout 30s;
+        # The API believes X-Visitor-IP only together with the secret (AuthController)
+        proxy_set_header X-Visitor-IP $visitor_ip;
+        proxy_set_header X-Proxy-Secret "${PROXY_SECRET}";
+        # The free plan puts the API to sleep; its first answer after a pause took 151 s on staging
+        proxy_read_timeout 240s;
     }
 
     # Built files have a hash in their name, so they can be cached for a long time

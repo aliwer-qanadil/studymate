@@ -20,7 +20,7 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // The username shown in the app. Starts as the student ID; the student can change it on the profile.
+    // The username shown in the app. Starts as "Student 12345"; the student can change it on the profile.
     @Column(unique = true, nullable = false)
     private String name;
 
