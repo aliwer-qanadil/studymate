@@ -20,17 +20,17 @@ export default function RecentSessions({ sessions }) {
         <Link
           key={session.groupId}
           to={session.organized ? "/groups/" + session.groupId + "/applicants" : "/groups/" + session.groupId}
-          className="flex items-center gap-4 border-b border-navy/10 py-5 last:border-b-0 hover:bg-warm/60"
+          className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-navy/10 py-5 last:border-b-0 hover:bg-warm/60"
         >
           <Diamond className="size-2.5" />
-          <span className="flex-1 text-[16px] font-semibold">
+          <span className="min-w-48 flex-1 text-[16px] font-semibold wrap-anywhere">
             {session.subjectName} — {session.title}
           </span>
           <span className="text-[14px] font-medium text-muted">
             {fromEnum(session.place)} · {dayLabel(session.meetingDate)}
           </span>
           <span
-            className={"w-36 text-right text-[14px] font-semibold " + (session.organized ? "text-peach-dark" : "text-ink")}
+            className={"ml-auto text-right text-[14px] font-semibold sm:w-36 " + (session.organized ? "text-peach-dark" : "text-ink")}
           >
             {session.organized ? t("profile.youOrganised") : t("profile.youJoined")}
           </span>

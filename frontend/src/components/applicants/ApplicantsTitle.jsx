@@ -30,7 +30,7 @@ export default function ApplicantsTitle({ group, count, sort, setSort }) {
           <span className="text-[11px] font-bold tracking-[0.14em] text-peach-dark">{statusText(group)}</span>
         </div>
         <h1 className="text-[32px] font-semibold">{heading(count, group.subjectName)}</h1>
-        <p className="mt-1 text-[15px] font-medium text-muted">
+        <p className="mt-1 text-[15px] font-medium text-muted wrap-anywhere">
           {where} · {whenText(group)}
         </p>
       </div>

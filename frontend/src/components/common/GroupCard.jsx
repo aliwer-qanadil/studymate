@@ -22,14 +22,14 @@ export default function GroupCard({ group, label, badge, mine, to, buttonText })
             </span>
           )}
         </div>
-        <h3 className="mb-2 text-[19px] font-semibold">
+        <h3 className="mb-2 text-[19px] font-semibold wrap-anywhere">
           {group.subjectName} — {group.title}
         </h3>
         <div className="flex flex-wrap gap-4 text-[12.5px] font-semibold text-ink">
           <span className="flex items-center gap-2"><Diamond />{fromEnum(group.place)}</span>
           <span className="flex items-center gap-2"><Diamond />{whenText(group)}</span>
           <span className="flex items-center gap-2"><Diamond />{t("common.membersOf", { count: group.memberCount + 1, size: group.groupSize })}</span>
-          {!mine && <span className="flex items-center gap-2"><Diamond />{t("common.owner", { name: group.organizer.name })}</span>}
+          {!mine && <span className="flex items-center gap-2 wrap-anywhere"><Diamond />{t("common.owner", { name: group.organizer.name })}</span>}
         </div>
       </div>
 
