@@ -6,16 +6,16 @@ Built by the **Study Devs** team for the SOE 205 Capstone Project.
 
 | | |
 | --- | --- |
-| Production | https://studymate-edrp.onrender.com *(goes live after the first release deploy, see [Deployment](#deployment))* |
+| Production | https://studymate-edrp.onrender.com *(live; deployed from release tags, see [Deployment](#deployment))* |
 | Staging | https://studymate-staging.onrender.com |
-| Release | [`v0.9-beta`](https://github.com/aliwer-qanadil/studymate/releases/tag/v0.9-beta) — [release notes](docs/RELEASE_NOTES.md) |
-| Code freeze | **From 25 November 2026.** Only fixes for bugs logged in GitHub Issues are merged until the final defense ([rules](CONTRIBUTING.md#code-freeze)). |
+| Release | [All release tags](https://github.com/aliwer-qanadil/studymate/tags). [`v0.9-beta`](https://github.com/aliwer-qanadil/studymate/releases/tag/v0.9-beta) is the Beta release. [Release notes](docs/RELEASE_NOTES.md) |
+| Code freeze | **From 25 November 2026.** Only fixes for bugs logged in GitHub Issues are meant to be merged until the final defense ([rules](CONTRIBUTING.md#code-freeze)). Pull requests merged since, and the exceptions: [`docs/CODE_FREEZE.md`](docs/CODE_FREEZE.md). |
 
 ![Browse page](docs/screenshots/browse.png)
 
 ## Contents
 
-[Problem and users](#the-problem-and-who-it-is-for) · [Features](#features) · [Screenshots](#screenshots) · [Tech stack](#tech-stack) · [Architecture](#architecture) · [Run it locally](#run-it-locally-about-10-minutes) · [Environment variables](#environment-variables) · [Tests](#running-the-tests) · [Deployment](#deployment) · [Documentation](#documentation) · [Team](#team)
+[Problem and users](#the-problem-and-who-it-is-for) · [Features](#features) · [Without a student account](#trying-it-without-a-student-account) · [Screenshots](#screenshots) · [Tech stack](#tech-stack) · [Architecture](#architecture) · [Run it locally](#run-it-locally-about-10-minutes) · [Environment variables](#environment-variables) · [Tests](#running-the-tests) · [Deployment](#deployment) · [Documentation](#documentation) · [Team](#team)
 
 ## The problem and who it is for
 
@@ -27,13 +27,21 @@ Study Mate is for **SDU students**: the **organizer** who wants a few people for
 
 - **Sign in with your SDU student ID.** A one-time code is emailed to `<studentId>@sdu.edu.kz`; the first sign-in creates the account. No passwords to store or leak.
 - **Browse upcoming groups** with subject, place, time and free seats. Filter by subject, place, part of day, today or the next 7 days, or search; groups in your own subjects come first.
+- **Pick from the SDU course list.** The subject pickers on Create and Profile offer the 129 SDU Software Engineering courses and save the course code.
 - **Create a group** with course, level, place on campus, an exact spot shown only to accepted members, day, time, size and study preferences. Every field shows its own error.
 - **Ask to join** with a short application: course, level, free time, preferences and a note. Answers are prefilled from your profile.
 - **Compatibility score** (0–100 %): subject 40, time overlap 30, level 20, preferences 10, with a breakdown for each part. It helps the organizer; it never decides alone.
-- **Organizer review:** applicants sorted by match, accept or decline, the group closes itself when full.
-- **Request status** for applicants (waiting, accepted, not accepted), cancel a request, add an accepted meeting to your calendar.
+- **Organizer review:** applicants sorted by match, accept or decline, the group closes itself when full. An organizer can also accept a declined student after all, or remove an accepted member (the seat opens again).
+- **Request status** for applicants (waiting, accepted, not accepted), cancel a request, leave a group you were accepted into, add an accepted meeting to your calendar. Who is in a group can't change after the meeting has ended.
+- **Student profiles:** signed-in students can open another student's profile (subjects, study style, places, session counts; no email, student ID or free time).
 - **Profile:** username, subjects with levels, usual free time, study style, favourite places and your session history.
 - **Kazakh, Russian and English**, dark mode, works on phones (checked at 360, 768 and 1280 px).
+
+## Trying it without a student account
+
+Anyone can open the production site and browse the groups without signing in. Signing in needs a code that is emailed to a student's SDU inbox (`<student ID>@sdu.edu.kz`), so there are no shared test accounts, on purpose. An instructor without a student ID can sign in together with a team member who has not used the production site before: that person types their student ID on the sign-in page and reads out the code from their email. The sign-in form accepts only IDs whose last three digits are 001–500.
+
+The free hosting sleeps after 15 minutes without visitors, so open the site a few minutes before you start; the first visit after a pause can be slow or, until v0.9.3 is deployed, show an error (see [Deployment](#deployment)).
 
 ## Screenshots
 
@@ -147,13 +155,14 @@ Locally, set them in `.env` (git-ignored; template: [`.env.example`](.env.exampl
 | `PORT` | API, website | Set by the host | `8080` / `80` | Port to listen on |
 | `SPRING_JPA_HIBERNATE_DDL_AUTO` | API | – | `update` | Schema handling (`update` adds tables and columns, never drops data) |
 | `DB_POOL_SIZE` | API | – | `5` | Database connections; free plans allow few |
+| `PROXY_SECRET` | API, website | In the cloud | – | Same random text on both, so login codes can only be requested through the website ([details](docs/DEPLOY.md#8-settings-reference)) |
 | `BACKEND_URL` | Website | – | `http://backend:8080` | Where nginx forwards `/api` |
 | `FRONTEND_PORT`, `BACKEND_PORT`, `DB_PORT` | Compose | – | `3000`, `8080`, `5434` | Ports on your computer |
 
 ## Running the tests
 
 ```bash
-# Backend: 20 tests (API flows for sign-in, applying and organizer decisions, plus unit tests).
+# Backend: 29 tests (API flows for sign-in, applying and organizer decisions, plus unit tests).
 # Needs PostgreSQL; the Compose database works:
 docker compose up -d db
 cd backend && SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5434/studymate mvn test
@@ -162,7 +171,7 @@ cd backend && SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5434/studymate m
 cd frontend && npm ci && npm run lint && npm run build
 ```
 
-GitHub Actions runs both, plus a full `docker compose up` with health checks, on every pull request ([`.github/workflows`](.github/workflows/README.md)). The manual test table with results is in [`docs/qa/test-cases.md`](docs/qa/test-cases.md).
+GitHub Actions runs both, plus a full `docker compose up` with health checks, on every pull request ([`.github/workflows`](.github/workflows/README.md)). The manual test table with results is in [`docs/qa/test-cases.md`](docs/qa/test-cases.md), together with the load test (100 users, 1,011 groups, local Docker: p95 1.58 s; the free hosting is slower), which can be repeated with `docs/qa/load-test.js` and `docs/qa/load-test.sql`.
 
 ## Deployment
 
@@ -174,7 +183,7 @@ Two environments on Render, each with its own Neon database and its own secrets:
 | Deploys | By itself after every merge into `main`, once CI passes | Only when a release tag `v*` is pushed and the tests pass |
 | Data | Separate test database with demo data | Separate real database, no demo data |
 
-Setting it up from zero (accounts, Blueprint, secrets) and rolling back: [`docs/DEPLOY.md`](docs/DEPLOY.md). The free plan sleeps after 15 minutes without visitors, so the first page load after a pause takes up to a minute.
+Setting it up from zero (accounts, Blueprint, secrets) and rolling back: [`docs/DEPLOY.md`](docs/DEPLOY.md). The free plan sleeps after 15 minutes without visitors. The first page load after that can take a minute or more, so open the site a few minutes before a demo ([release notes](docs/RELEASE_NOTES.md)).
 
 ## Documentation
 
@@ -184,11 +193,14 @@ Setting it up from zero (accounts, Blueprint, secrets) and rolling back: [`docs/
 | [`docs/qa/test-cases.md`](docs/qa/test-cases.md) | Manual test table and results of each run |
 | [`docs/DEPLOY.md`](docs/DEPLOY.md) | Deploy, configure and roll back staging and production; problems found after deploying |
 | [`docs/API.md`](docs/API.md) | Every API endpoint with examples |
-| [`docs/RELEASE_NOTES.md`](docs/RELEASE_NOTES.md) | What each release contains and its known limitations |
+| [`docs/RELEASE_NOTES.md`](docs/RELEASE_NOTES.md) | Current known limitations, and what each release contains |
+| [`docs/CODE_FREEZE.md`](docs/CODE_FREEZE.md) | The code freeze rule and every pull request merged after it, with the exceptions |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Short records of the main technical decisions and their sources |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Branches, commits, pull requests, reviews and the code freeze |
 | [`docs/erd/`](docs/erd/) | Database: current schema and the Milestone 1 design |
 | [`docs/figma/`](docs/figma/) | Wireframes; [Figma prototype](https://www.figma.com/proto/zmbupAy7b2AJs3NMX6D8fg/StudyMate?node-id=4-320&starting-point-node-id=4-320) |
 | [`docs/Team_Charter.md`](docs/Team_Charter.md) | Team roles and working rules |
+| [`docs/CHARTER.md`](docs/CHARTER.md) | Case status page: the 18 stories with their test results, and the known limitations |
 | [Trello board](https://trello.com/b/zpM0aGVU/studymate-user-stories) | User stories and tasks |
 
 ## Team
