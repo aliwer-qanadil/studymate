@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import Label from "../common/Label.jsx";
+import ScoreBreakdown from "../common/ScoreBreakdown.jsx";
 import { fromEnum, isPast, whenText } from "../../api.js";
 import { t } from "../../i18n.js";
 
@@ -7,7 +8,7 @@ function MeetingPoint({ group }) {
   return (
     <div className="rounded-2xl border border-navy/10 bg-paper p-6">
       <Label className="mb-3">{t("group.meetingPoint")}</Label>
-      <p className="text-[16px] leading-snug font-semibold">
+      <p className="text-[16px] leading-snug font-semibold wrap-anywhere">
         {fromEnum(group.place)}
         {group.exactSpot ? " — " + group.exactSpot : ""}
       </p>
@@ -28,7 +29,7 @@ function StatusBox({ group, myRequest, onJoin, onCancel, onLeave }) {
   if (status === "ACCEPTED") {
     return (
       <>
-        <p className="text-[15px] leading-relaxed text-white/80">
+        <p className="text-[15px] leading-relaxed text-white/80 wrap-anywhere">
           {t("group.youreIn", { when: whenText(group), name: group.organizer.name })}
         </p>
         {!isPast(group) && (
@@ -43,7 +44,7 @@ function StatusBox({ group, myRequest, onJoin, onCancel, onLeave }) {
   if (status === "PENDING") {
     return (
       <>
-        <p className="text-[15px] leading-relaxed text-white/80">
+        <p className="text-[15px] leading-relaxed text-white/80 wrap-anywhere">
           {t("group.withOwner", { name: group.organizer.name, score: myRequest.score })}
         </p>
         <button onClick={onCancel} className="mt-5 w-full rounded-full border border-white/30 py-3.5 text-sm font-bold text-white hover:bg-white/10">
@@ -56,7 +57,7 @@ function StatusBox({ group, myRequest, onJoin, onCancel, onLeave }) {
   if (status === "REJECTED") {
     return (
       <>
-        <p className="text-[15px] leading-relaxed text-white/80">{t("group.pickedOthers", { name: group.organizer.name })}</p>
+        <p className="text-[15px] leading-relaxed text-white/80 wrap-anywhere">{t("group.pickedOthers", { name: group.organizer.name })}</p>
         <Link to="/browse" className="mt-5 block w-full rounded-full bg-peach py-3.5 text-center text-sm font-bold text-navy">
           {t("group.browseOther")}
         </Link>
@@ -87,6 +88,12 @@ export default function GroupSidebar({ group, myRequest, onJoin, onCancel, onLea
         <Label onDark className="mb-3">{t("group.yourPlace")}</Label>
         <StatusBox group={group} myRequest={myRequest} onJoin={onJoin} onCancel={onCancel} onLeave={onLeave} />
       </div>
+
+      {myRequest && (
+        <div className="rounded-2xl border border-navy/10 bg-paper p-6">
+          <ScoreBreakdown breakdown={myRequest.breakdown} />
+        </div>
+      )}
     </aside>
   );
 }

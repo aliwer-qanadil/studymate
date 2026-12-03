@@ -4,7 +4,6 @@ import Navbar from "../components/common/Navbar.jsx";
 import Diamond from "../components/common/Diamond.jsx";
 import ApplicantsTitle from "../components/applicants/ApplicantsTitle.jsx";
 import ApplicantCard from "../components/applicants/ApplicantCard.jsx";
-import LowMatchRow from "../components/applicants/LowMatchRow.jsx";
 import GroupMembers from "../components/applicants/GroupMembers.jsx";
 import DeclinedList from "../components/applicants/DeclinedList.jsx";
 import Loading from "../components/common/Loading.jsx";
@@ -52,9 +51,9 @@ export default function Applicants() {
 
   const pending = applicants.filter((a) => a.status === "PENDING");
   const sorted = sort === "newest" ? [...pending].sort((a, b) => b.createdAt.localeCompare(a.createdAt)) : pending;
-  const goodMatches = sorted.filter((a) => a.score >= 70);
-  const lowMatches = sorted.filter((a) => a.score >= 60 && a.score < 70);
+  // Matches under 60% wait behind a "show more" button
   const hiddenMatches = sorted.filter((a) => a.score < 60);
+  const shown = showLow ? sorted : sorted.filter((a) => a.score >= 60);
   const members = applicants.filter((a) => a.status === "ACCEPTED");
   const declined = applicants.filter((a) => a.status === "REJECTED");
   // Who is in the group can't change after the meeting or once the group is cancelled
@@ -78,21 +77,10 @@ export default function Applicants() {
         <main className="flex flex-col gap-4 px-4 py-8 sm:px-10 sm:py-10">
           <ApplicantsTitle group={group} count={pending.length} sort={sort} setSort={setSort} />
 
-          {goodMatches.map((applicant) => (
+          {shown.map((applicant) => (
             <ApplicantCard
               key={applicant.id}
               applicant={applicant}
-              canAccept={group.status === "OPEN"}
-              onAccept={() => decide(acceptRequest, applicant)}
-              onDecline={() => decide(declineRequest, applicant)}
-            />
-          ))}
-
-          {[...lowMatches, ...(showLow ? hiddenMatches : [])].map((applicant) => (
-            <LowMatchRow
-              key={applicant.id}
-              applicant={applicant}
-              group={group}
               canAccept={group.status === "OPEN"}
               onAccept={() => decide(acceptRequest, applicant)}
               onDecline={() => decide(declineRequest, applicant)}
