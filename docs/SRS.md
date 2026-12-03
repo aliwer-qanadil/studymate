@@ -131,34 +131,50 @@ The targets below are acceptance goals to test, not claims about the current imp
 
 ---
 
-## 7. Product as built (v0.9-beta, 25 November 2026)
+## 7. Product as built (v0.9.2, 27 November 2026)
+
+This section describes v0.9.3 (v0.9-beta of 25 November 2026 was the first release). QA run 3 on 3 December 2026 tested the v0.9.2 code locally; the bugs it found are fixed in v0.9.3 and listed under "Changes after run 3" below ([`qa/test-cases.md`](qa/test-cases.md)).
 
 ### 7.1 Story status
 
-**Done** = the acceptance criteria above pass in the build. **Partial** = part is missing. **Deferred** = not in this release. Evidence: the manual test table [`qa/test-cases.md`](qa/test-cases.md) (run 2) and the automated API tests in `backend/src/test`.
+**Done** = the acceptance criteria above pass in the build. **Partial** = part is missing. **Deferred** = not in this release. Evidence: the manual test table [`qa/test-cases.md`](qa/test-cases.md) (run 3, 3 December 2026, local, v0.9.2 code; every acceptance criterion in section 3 has at least one case) and the automated API tests in `backend/src/test`. Run 4 (production) has not been done yet.
 
 | Story | Priority | Status | Reason |
 | --- | --- | --- | --- |
-| US-01 Register | Must | Done | Passwordless by design: the first sign-in with a code emailed to `<studentId>@sdu.edu.kz` creates the account. Empty or badly formatted IDs get a field error (TC-01–03). |
-| US-02 Sign in | Must | Done | One-time 6-digit code, valid 10 minutes, 5 wrong tries; wrong, expired and badly formatted codes are refused with a clear message (TC-04–07). |
-| US-03 Save preferences | Should | Done | Subjects with levels, usual free time, study style and favourite places are saved on the profile; a subject can't be saved without a level. |
-| US-04 Edit preferences | Could | Done | All of them can be changed on the profile; changes are used by the next application. |
-| US-05 Create group | Must | Done | Groups in the past, or today at a time that has started, are refused; each invalid field is marked (TC-09–12, #9). |
+| US-01 Register | Must | Done | Passwordless by design: the first sign-in with a code emailed to `<studentId>@sdu.edu.kz` creates the account. Empty or badly formatted IDs get a field error (TC-01–03). The sign-in form accepts only IDs whose last three digits are 001–500 (a known limitation). In v0.9.2 a new account's public name is its student ID, which every signed-in student can see (#45); the next release names it "Student 12345". |
+| US-02 Sign in | Must | Done | One-time 6-digit code, valid 10 minutes, 5 wrong tries; wrong, expired and badly formatted codes are refused with a clear message (TC-04–07). Code requests are limited (see NFR-03). |
+| US-03 Save preferences | Should | Done | Subjects with levels, usual free time, study style and favourite places are saved on the profile; a subject can't be saved without a level (TC-32–33). Since v0.9.1 subjects are picked from the list of 129 SDU Software Engineering courses and saved by course code. |
+| US-04 Edit preferences | Could | Done | All of them can be changed on the profile; changes are used by the next application (TC-34). |
+| US-05 Create group | Must | Done | Groups in the past, or today at a time that has started, are refused; each invalid field is marked (TC-09–12, #9). The server refuses a started slot; the form still offered today's started slots in v0.9.2 (#49, fixed for v0.9.3, retest passed). |
 | US-06 Browse groups | Must | Done | Open upcoming groups with subject, place and time; empty state; finished meetings are hidden (TC-13–14, #21). |
-| US-07 Filter by subject | Should | Done | Subject, place and search filters; "Matches me first" puts groups in the student's subjects on top. |
-| US-08 Filter by time | Should | Done | Part of day (morning, afternoon, evening) and date range (today, next 7 days, all). |
+| US-07 Filter by subject | Should | Done | Subject, place and search filters; "Matches me first" puts groups in the student's subjects on top; setting the subject back to "All" restores the list (TC-35–36). |
+| US-08 Filter by time | Should | Done | Part of day (morning, afternoon, evening) and date range (today, next 7 days, all). There is no free "from–until" range (TC-37). |
 | US-09 View group details | Must | Done | Subject, place, time, organizer, members; the exact spot only after acceptance (TC-15–16). |
-| US-10 Answer joining questions | Must | Done | Application form with course, level, free time, preferences and note; prefilled from the profile and editable; empty required fields are marked (TC-17–18, #7). |
+| US-10 Answer joining questions | Must | Done | Application form with course, level, free time, preferences and note; prefilled from the profile and editable; empty required fields are marked (TC-17–18, TC-38, #7). |
 | US-11 Submit join request | Must | Done | One Pending request, confirmation with the score; duplicates refused by the service and by a database index (TC-19–22, #22). |
-| US-12 Check request status | Should | Done | "Requested" page with Waiting / You're in / Not accepted; a pending request can be cancelled. |
-| US-13 View incoming requests | Must | Done | Answers, note and score per applicant; anyone but the organizer gets 403 and is sent to the public group page (TC-23–24, #10). |
-| US-14 Accept request | Must | Done | Applicant becomes a member; a second accept is refused; the group closes when full (TC-25–26, TC-30). |
-| US-15 Reject request | Must | Done | Status Rejected, not added; decided requests can't be changed (TC-27–28). |
-| US-16 Applicant sees own score | Should | Done | Shown on confirmation, on the Requested page and on the group page. |
+| US-12 Check request status | Should | Done | "Requested" page with Waiting / You're in / Not accepted; a pending request is cancelled from its group page, and an accepted student can leave the group from there (TC-39, TC-45). |
+| US-13 View incoming requests | Must | Done (since v0.9.3) | Answers, note and score per applicant; anyone but the organizer gets 403 and is sent to the public group page (TC-23–24, #10). In v0.9.2 applicants under 70 % were shown without their note, free time and breakdown (#52). |
+| US-14 Accept request | Must | Done | Applicant becomes a member; a second accept is refused; the group closes when full (TC-25–26, TC-30). Since v0.9.2 the organizer can also accept a declined student after all (TC-44). |
+| US-15 Reject request | Must | Done | Status Rejected, not added (TC-27). Since v0.9.2 rejecting an Accepted request removes the member and frees the seat, so "decided requests can't be changed" no longer holds for that case (TC-28, TC-43). Not allowed after the meeting has ended, except for requests that are still Pending (TC-46). |
+| US-16 Applicant sees own score | Should | Done | Shown on confirmation, on the Requested page and on the group page (TC-40). |
 | US-17 Organizer sees score | Must | Done | Same course and time, two levels apart, no shared preference gives exactly 70 % (TC-29). |
-| US-18 Explain score | Should | Done | Breakdown of subject, time, level and preferences for every applicant. |
+| US-18 Explain score | Should | Done (since v0.9.3) | Breakdown of subject, time, level and preferences for the organizer and the applicant (TC-41–42). In v0.9.2 the applicant saw only the total (#47). |
 
-All 18 stories are Done; none are Deferred.
+All 18 stories are Done as of v0.9.3; none are Deferred. In v0.9.2, US-13 and US-18 were Partial (see their rows).
+
+### Changes after run 3 (v0.9.3)
+
+Retest of 3 December 2026 (local Docker): passed for #45 to #52; #44 was checked by unit tests and a header check only; #43 can only be confirmed on staging. Details: "Retest after the fixes" in [`qa/test-cases.md`](qa/test-cases.md).
+
+- #43 (Major): the first visit after the free hosting has gone to sleep showed an error, because nginx gave up after 30 seconds while the API needed 151 seconds to start (measured on staging). The API image now starts with lighter JVM options and a class archive made during the build (about 32 s before and about 7 s after, measured locally on half a CPU), and nginx waits up to 240 seconds.
+- #44 (Major, security): the limit on login codes per network address could be bypassed with a faked `X-Forwarded-For` header. Codes can now only be requested through the website, which passes on the visitor's real address; this needs `PROXY_SECRET` ([`DEPLOY.md`](DEPLOY.md)).
+- #45 (Major): a new account's public name was its student ID; it is now "Student" plus five digits, and old accounts are renamed at start-up to "Student" plus six digits.
+- #46 (Major): one long unbroken title or note pushed Browse and the group page off screen.
+- #47 (Major): applicants could not see their score breakdown (US-18).
+- #52 (Major, US-13 and US-18): applicants scoring under 70 % were shown in a short row without their note, free time and score breakdown; every applicant now gets the full card.
+- #48 to #51 (Minor): sideways scrolling at 360 px in Russian and Kazakh; the Create form offered started slots for today; sign-in page ("Keep me signed in" did nothing and was removed, an old error stayed after sending a new code); the "Level gap is wide" hint also showed for a one-level gap and preference chips did not report their state to screen readers.
+
+Decided not to be bugs: a Pending request can still be declined or withdrawn after the meeting.
 
 ### 7.2 Decisions taken during the build
 
@@ -168,19 +184,22 @@ These close the open questions in section 5.
 - **Score definitions:** subject 100 for the same course code, 50 for the same department prefix; time = share of the meeting inside the applicant's free window; level 100 / 50 / 0 for 0 / 1 / 2 levels apart, or 100 if the group allows any level; preferences = share of the group's preferences the applicant shares (100 if the group has none). Weights 40 / 30 / 20 / 10. Details in [`API.md`](API.md#compatibility-score).
 - **Guests** can browse the list but must sign in to open group details or apply.
 - **Group size** (2–10 including the organizer) was added; a full group stops taking requests.
+- **Subjects** come from the list of 129 SDU Software Engineering courses and are saved by course code (v0.9.1, [PR #39](https://github.com/aliwer-qanadil/studymate/pull/39)).
+- **Undoing decisions** (v0.9.2, [PR #42](https://github.com/aliwer-qanadil/studymate/pull/42)): an organizer can remove an accepted member and accept a declined student; an accepted student can leave; nobody can be added or removed after the meeting has ended.
+- **Public student profiles** (v0.9.2): any signed-in student can see another student's subjects, study style, places and session counts; no email, student ID, free time or session list.
 - **Routes and status codes** are documented in [`API.md`](API.md).
 
 ### 7.3 Non-functional requirements
 
 | ID | Status | Evidence or reason |
 | --- | --- | --- |
-| NFR-01 Performance | Not measured | No load test has been run. The list query uses an index on status and date, and the beta's data is far below 1,000 groups. A k6 load test against staging is planned after the beta. |
+| NFR-01 Performance | Met locally; not measured on the hosting | Load test of 3 December 2026 on a MacBook Air M1 with local Docker: 100 users for 1 minute, 1,011 groups in the list. Three runs: median p50 324 ms, p95 1.58 s (worst run 1.62 s), max 3.36 s, 65 requests per second, 0 % failed. The target (p95 under 2 s) was met in all three runs, with little margin. The free hosting has far less CPU than this laptop, so production will be slower. The list is not paged (519 KB per request). Repeatable with `qa/load-test.js` and `qa/load-test.sql` ([`qa/test-cases.md`](qa/test-cases.md#load-test-nfr-01)). |
 | NFR-02 Security | Met | Every `/api/users/{id}/...` call needs that user's session token (401 / 403 otherwise); only the organizer can list or decide requests. Automated tests: `AuthInterceptorTests`, `CriticalFlowTests`. |
-| NFR-03 Security | Met (no passwords) | No passwords exist. Login codes are BCrypt-hashed, session tokens stored as SHA-256 hashes, at most 10 codes per network address per 15 minutes. |
+| NFR-03 Security | Met (no passwords) | No passwords exist. Login codes are BCrypt-hashed and session tokens stored as SHA-256 hashes. Code requests are limited to one per minute and 10 per day for one student ID (this limit always holds), and 10 per 15 minutes per network address. In v0.9.2 the per-address limit can be bypassed with a faked `X-Forwarded-For` header (#44), so someone could request codes for many different student IDs and use up the daily email quota. The fix for v0.9.3 (codes only through the website, which passes on the real address) needs `PROXY_SECRET`; it was checked by unit tests and a header check. |
 | NFR-04 Usability | Not yet tested | Needs the five-student test with new users; planned as the Week 13 usability test on production. |
-| NFR-05 Accessibility | Partly met | Forms have labels, field errors are announced (`role="alert"`), toggles report their state, all controls are native buttons, links and form fields so they work by keyboard, and Escape closes the application dialog; scores are shown as numbers, not only colours. Contrast has not been measured with a tool. |
-| NFR-06 Responsive design | Met | No sideways scrolling on any page at 360, 768 and 1280 px (#18, screenshots in `qa/screenshots/`). |
-| NFR-07 Data integrity | Met | Repeated submissions and decisions are refused (TC-20, TC-26, TC-28); a partial unique index stops simultaneous duplicates and an optimistic lock stops two accepts taking the last seat (#22). |
+| NFR-05 Accessibility | Partly met | Forms have labels, field errors are announced (`role="alert"`), toggles report their state (not the preference chips in v0.9.2, #51), all controls are native buttons, links and form fields so they work by keyboard, and Escape closes the application dialog; scores are shown as numbers, not only colours. Contrast has not been measured with a tool. |
+| NFR-06 Responsive design | Met | Run 2 found no sideways scrolling on any page at 360, 768 and 1280 px (#18, screenshots in `qa/screenshots/`). Run 3 found exceptions: at 360 px in Russian and Kazakh (group facts, recent sessions, #48) and with one long unbroken title or note (#46). Fixed in v0.9.3 (retest of 3 December passed at 360 and 1280 px). |
+| NFR-07 Data integrity | Met | Repeated submissions and decisions are refused (TC-20, TC-26); a partial unique index stops simultaneous duplicates and an optimistic lock stops two accepts taking the last seat (#22). Since v0.9.2 `join_requests` also has a version column, so an accept and a cancel at the same moment can't both succeed ([PR #42](https://github.com/aliwer-qanadil/studymate/pull/42), which reports 9 of 10 runs failing before and 0 of 10 after). |
 
 ### 7.4 Architecture
 

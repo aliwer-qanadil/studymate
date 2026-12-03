@@ -86,7 +86,7 @@ From a phone or another computer (not the one you deployed from):
 3. Create a group. In a private window, sign in as a second student, ask to join, then accept the request as the first one.
 4. Record the results in the production column of [`qa/test-cases.md`](qa/test-cases.md).
 
-The free plan stops a service after 15 minutes without traffic. The first request after that takes up to a minute; this is expected.
+The free plan stops a service after 15 minutes without traffic. The first request after that takes a minute or longer; this is expected. Before a demo, open the site a few minutes early.
 
 ## 7. Roll back
 
@@ -109,6 +109,9 @@ All variables are listed in the [README](../README.md#environment-variables). Va
 | `STUDYMATE_DEMO_DATA_ENABLED` | `true` | `false` |
 | `CORS_ALLOWED_ORIGINS` | staging website address | production website address |
 | `BACKEND_URL` (website) | staging API address | production API address |
+| `PROXY_SECRET` (API and website) | one random text, the same on both services | another random text, the same on both services |
+
+`PROXY_SECRET` stops someone from requesting login codes for many students with faked addresses and using up the daily email quota. Make one per environment with `openssl rand -hex 32`. **The API and the website must have the same value:** if only the API has it, nobody can sign in (403). Set it on the website first, then on the API, and sign in once to check. While it is empty on the API, sign-in works as before, without this protection.
 
 ## 9. Problems found while preparing the deployment, and how they were solved
 
@@ -121,6 +124,7 @@ All variables are listed in the [README](../README.md#environment-variables). Va
 | "Today" was wrong between 00:00 and 05:00 | Cloud servers run on UTC | The API uses `APP_TIME_ZONE` (default `Asia/Almaty`) |
 | API ran out of memory on 512 MB | Java's default heap size ignores small containers | `-XX:MaxRAMPercentage=75` in the Docker image |
 | Docker health check always failed (Week 10, [#5](https://github.com/aliwer-qanadil/studymate/issues/5)) | The check used a shell feature the image's `sh` lacks | Health check calls `GET /api/health` through `bash`; Render uses the same endpoint |
+| First visit after the free plan had slept showed an error (3 December 2026, #43) | nginx gave up on the API after 30 s, and on staging the API needed 151 s to start | The API image starts with lighter JVM options and a class archive made during the build (`backend/Dockerfile`): about 32 s before, about 7 s after, measured locally on half a CPU. nginx now waits up to 240 s. In v0.9.3 |
 
 **After the first real deployment**, add anything else that broke here:
 

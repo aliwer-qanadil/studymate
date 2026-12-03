@@ -4,7 +4,7 @@ How the Study Devs team changes this repository. New to the project? Start with 
 
 ## Branches
 
-- `main` is the only long-lived branch. It is protected: changes arrive only through a pull request with one approving review from another team member, and CI must pass.
+- `main` is the only long-lived branch. Changes arrive through a pull request, and CI must pass. A review by another member is the team's rule, but GitHub does not enforce it.
 - Work happens on a short branch from `main`, named after the issue or the kind of change:
 
   | Kind | Name | Example |

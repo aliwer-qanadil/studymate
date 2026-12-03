@@ -1,4 +1,4 @@
-# Database: schema as built (v0.9-beta)
+# Database: schema as built (v0.9.2)
 
 Hibernate creates these tables from the entities in `backend/src/main/java/com/studymate/studymate/entity/`. This replaces the Milestone 1 design ([`Database_Design.md`](Database_Design.md), [`schema.sql`](schema.sql)) as the description of the running system; those files stay as the original design record.
 
@@ -15,7 +15,7 @@ erDiagram
 
     users {
         bigint id PK
-        varchar name UK "username, starts as the student ID"
+        varchar name UK "username, starts as Student 12345"
         varchar email UK "studentId@sdu.edu.kz"
         varchar study_style "QUIET_WORK, MIXED_GROUP, TALKATIVE"
         time available_from "usual free time, optional"
@@ -63,7 +63,7 @@ erDiagram
         varchar level
         time available_from
         time available_to
-        varchar note
+        varchar note "500 characters at most"
         int score "0-100"
         int subject_score
         int time_score
@@ -72,6 +72,7 @@ erDiagram
         varchar status "PENDING, ACCEPTED, REJECTED, CANCELLED"
         timestamptz created_at
         timestamptz decided_at
+        bigint version "optimistic lock: an accept and a cancel at the same moment can't both succeed"
     }
     join_request_preferences {
         bigint request_id FK
@@ -104,7 +105,11 @@ erDiagram
 | `user_availability` with several slots | One `available_from` / `available_to` on `users` | Enough to prefill the join form for the beta |
 | Score calculated, not stored | Score and its four parts stored on `join_requests` | Calculated once at applying, so the organizer sees exactly what the applicant saw |
 | Partial unique indexes `one_pending_request`, `one_accepted_membership` | One index `one_active_request_per_group` on `(group_id, applicant_id)` where status is `PENDING` or `ACCEPTED`, created at start-up by `DatabaseConstraints` | Hibernate cannot create partial indexes ([#22](https://github.com/aliwer-qanadil/studymate/issues/22)) |
-| — | `status` and `version` on `study_groups`, `CANCELLED` request status | Groups close when full or cancelled; the version stops two accepts from taking the last seat |
+| — | `status` and `version` on `study_groups`, `CANCELLED` request status | Groups close when full or cancelled; the version stops two accepts from taking the last seat. `join_requests.version` (added in v0.9.2, default 0 so existing rows stay valid) stops an accept and a cancel at the same moment from both succeeding |
+
+## Other indexes
+
+`DatabaseConstraints` also creates `study_groups_upcoming` on `(status, meeting_date)` and `join_requests_by_group` on `(group_id, status)` at start-up.
 
 ## Known gaps
 
