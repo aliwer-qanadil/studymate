@@ -29,6 +29,8 @@ services:
         sync: false
       - key: MAIL_FROM # sender address verified in Brevo
         sync: false
+      - key: PROXY_SECRET # any long random text, the same on this environment's website
+        sync: false
       - key: STUDYMATE_DEMO_DATA_ENABLED
         value: "true"
       - key: APP_TIME_ZONE
@@ -53,6 +55,8 @@ services:
       # Public address of the staging API above. Change it if Render gave the service another name.
       - key: BACKEND_URL
         value: https://studymate-api-staging.onrender.com
+      - key: PROXY_SECRET # same as on studymate-api-staging
+        sync: false
 
   # ---------------- Production ----------------
   - type: web
@@ -74,6 +78,8 @@ services:
         sync: false
       - key: MAIL_FROM
         sync: false
+      - key: PROXY_SECRET # any long random text, the same on this environment's website
+        sync: false
       - key: STUDYMATE_DEMO_DATA_ENABLED
         value: "false"
       - key: APP_TIME_ZONE
@@ -94,3 +100,5 @@ services:
     envVars:
       - key: BACKEND_URL
         value: https://studymate-api-ejga.onrender.com
+      - key: PROXY_SECRET # same as on studymate-api
+        sync: false
