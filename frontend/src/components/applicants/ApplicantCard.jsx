@@ -1,12 +1,12 @@
 import ScoreDiamond from "./ScoreDiamond.jsx";
 import StudentLink from "../common/StudentLink.jsx";
-import ScoreBreakdown from "./ScoreBreakdown.jsx";
+import ScoreBreakdown from "../common/ScoreBreakdown.jsx";
 import { fromEnum, initialsOf, timeRange } from "../../api.js";
 import { t } from "../../i18n.js";
 
 function hintFor(applicant) {
-  if (applicant.breakdown.level < 60) return t("applicants.hintLevel");
-  if (applicant.breakdown.time < 100) return t("applicants.hintTime");
+  if (applicant.breakdown.level === 0) return t("applicants.hintLevel");
+  if (applicant.breakdown.time > 0 && applicant.breakdown.time < 100) return t("applicants.hintTime");
   return "";
 }
 
@@ -39,7 +39,7 @@ export default function ApplicantCard({ applicant, canAccept, onAccept, onDeclin
         </div>
 
         {applicant.note && (
-          <p className="mt-4 max-w-[52ch] text-[15px] leading-relaxed font-medium text-ink">“{applicant.note}”</p>
+          <p className="mt-4 max-w-[52ch] text-[15px] leading-relaxed font-medium text-ink wrap-anywhere">“{applicant.note}”</p>
         )}
 
         {applicant.preferences.length > 0 && (

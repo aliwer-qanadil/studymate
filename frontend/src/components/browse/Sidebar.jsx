@@ -39,7 +39,7 @@ export default function Sidebar({ profile, picks }) {
                     <Diamond className="size-2.5" />
                   </div>
                   <div>
-                    <div className="text-[13px] font-semibold">
+                    <div className="text-[13px] font-semibold wrap-anywhere">
                       {group.subjectName} — {group.title}
                     </div>
                     <div className="text-[11.5px] font-medium text-muted">

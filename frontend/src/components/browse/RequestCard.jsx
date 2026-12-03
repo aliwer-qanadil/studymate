@@ -34,8 +34,8 @@ export default function RequestCard({ request, onJoin }) {
                   : t("browse.levelTag", { level: request.level })}
             </span>
           </div>
-          <h3 className="mb-2 text-[19px] font-semibold">{request.title}</h3>
-          <p className="mb-3.5 max-w-[56ch] text-[13.5px] font-medium leading-relaxed text-muted">{request.description}</p>
+          <h3 className="mb-2 text-[19px] font-semibold wrap-anywhere">{request.title}</h3>
+          <p className="mb-3.5 max-w-[56ch] text-[13.5px] font-medium leading-relaxed text-muted wrap-anywhere">{request.description}</p>
           <div className="flex flex-wrap gap-4 text-[12.5px] font-semibold text-ink">
             <span className="flex items-center gap-2"><Diamond />{request.place}</span>
             <span className="flex items-center gap-2"><Diamond />{request.time}</span>
@@ -85,7 +85,7 @@ export default function RequestCard({ request, onJoin }) {
         <div className="flex size-7.5 items-center justify-center rounded-full border border-navy/10 bg-warm text-[11px] font-bold">
           {request.owner.initials}
         </div>
-        <span className="font-semibold">{request.owner.name}</span>
+        <span className="font-semibold wrap-anywhere">{request.owner.name}</span>
         <span className="font-medium text-muted">{request.owner.faculty}</span>
         {request.owner.rating && (
           <span className="ml-auto flex items-center gap-1.5 text-[11.5px] font-bold text-ink">

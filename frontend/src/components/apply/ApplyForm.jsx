@@ -118,7 +118,7 @@ export default function ApplyForm({ user, group, onClose, onSent }) {
         className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-paper p-6 shadow-xl sm:rounded-2xl sm:p-7"
       >
         <Label className="mb-2">{t("apply.label")}</Label>
-        <h2 id="apply-title" className="mb-1 text-[21px] leading-snug font-semibold">
+        <h2 id="apply-title" className="mb-1 text-[21px] leading-snug font-semibold wrap-anywhere">
           {group.subjectName} — {group.title}
         </h2>
         <p className="mb-5 text-[13px] font-medium text-muted">

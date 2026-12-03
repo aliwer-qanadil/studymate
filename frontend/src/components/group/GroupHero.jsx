@@ -42,15 +42,15 @@ export default function GroupHero({ group, status }) {
       <div className="flex flex-col justify-between gap-6 sm:flex-row">
         <div className="max-w-2xl">
           <div className="mb-4 flex items-center gap-3">
-            <span className="rounded-[7px] bg-peach px-2.5 py-1 text-[10.5px] font-bold tracking-wider text-navy">
+            <span className="rounded-[7px] bg-peach px-2.5 py-1 text-[10.5px] font-bold tracking-wider text-navy wrap-anywhere">
               {group.courseCode}
             </span>
             <Label onDark>{statusText(group, status)}</Label>
           </div>
-          <h1 className="font-serif text-[32px] leading-tight sm:text-[44px]">
+          <h1 className="font-serif text-[32px] leading-tight sm:text-[44px] wrap-anywhere">
             {group.subjectName} — {group.title}
           </h1>
-          {group.description && <p className="mt-4 text-[15px] leading-relaxed text-white/75">{group.description}</p>}
+          {group.description && <p className="mt-4 text-[15px] leading-relaxed text-white/75 wrap-anywhere">{group.description}</p>}
         </div>
 
         {status === "ACCEPTED" && (

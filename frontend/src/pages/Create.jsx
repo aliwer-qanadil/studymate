@@ -22,12 +22,17 @@ const times = ["09:00 – 11:00", "11:00 – 13:00", "14:00 – 16:00", "16:00 �
 
 const preferences = ["QUIET_WORK", "TALKATIVE", "MIXED_GROUP", "WOMEN_ONLY", "MEN_ONLY", "SAME_YEAR", "ANY_LEVEL"];
 
-// The first slot today that hasn't started yet; if every slot has started, the first slot tomorrow
-function firstOpenSlot() {
+// The slots today that haven't started yet
+function slotsLeftToday() {
   const now = new Date();
   const nowTime = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-  const later = times.find((slot) => slot.split(" – ")[0] > nowTime);
-  return later ? { day: days[0], time: later } : { day: days[1], time: times[0] };
+  return times.filter((slot) => slot.split(" – ")[0] > nowTime);
+}
+
+// The first slot today that hasn't started yet; if every slot has started, the first slot tomorrow
+function firstOpenSlot() {
+  const later = slotsLeftToday();
+  return later.length > 0 ? { day: days[0], time: later[0] } : { day: days[1], time: times[0] };
 }
 
 function dateInDays(daysFromToday) {
@@ -61,6 +66,12 @@ export default function Create() {
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
 
   const navigate = useNavigate();
+
+  // Today only offers slots that haven't started; if none are left, Today isn't offered at all.
+  // The position in "days" is still the number of days from today, so "days" itself stays whole.
+  const slotsToday = slotsLeftToday();
+  const dayOptions = slotsToday.length > 0 ? days : days.slice(1);
+  const timeOptions = days.indexOf(day) === 0 ? slotsToday : times;
 
   // The live preview on the right uses this, so it updates as you type.
   const request = {
@@ -188,13 +199,15 @@ export default function Create() {
             />
 
             <WhenFields
-              days={days}
+              days={dayOptions}
               day={day}
               setDay={(value) => {
                 setDay(value);
+                // A slot that has already started can't stay selected for Today
+                if (days.indexOf(value) === 0 && !slotsToday.includes(time)) setTime(slotsToday[0]);
                 setErrors({ ...errors, time: undefined });
               }}
-              times={times}
+              times={timeOptions}
               time={time}
               setTime={(value) => {
                 setTime(value);

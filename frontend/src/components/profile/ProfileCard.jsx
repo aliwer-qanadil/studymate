@@ -4,15 +4,15 @@ import { initialsOf } from "../../api.js";
 import { t } from "../../i18n.js";
 
 // Same rules as the backend. \p{L} = any letter (Latin, Cyrillic, Kazakh...), \p{N} = any digit
-function checkUsername(name, studentId) {
+function checkUsername(name) {
   if (name.length < 3 || name.length > 30) {
     return t("profile.usernameTooShort");
   }
   if (!/^[\p{L}\p{N} ._-]+$/u.test(name)) {
     return t("profile.usernameBadChars");
   }
-  // All-number names look like student IDs, so only your own ID is allowed
-  if (!/\p{L}/u.test(name) && name !== studentId) {
+  // All-number names look like student IDs, and everyone can see names
+  if (!/\p{L}/u.test(name)) {
     return t("profile.usernameNeedsLetter");
   }
   return "";
@@ -36,7 +36,7 @@ export default function ProfileCard({ profile, onSaveUsername }) {
     e.preventDefault();
 
     const cleanName = newName.trim().replace(/\s+/g, " ");
-    const nameError = checkUsername(cleanName, profile.studentId);
+    const nameError = checkUsername(cleanName);
     setError(nameError);
     if (nameError !== "") return;
 
