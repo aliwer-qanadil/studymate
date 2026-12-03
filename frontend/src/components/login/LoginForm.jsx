@@ -43,7 +43,6 @@ function checkStudentId(id) {
 export default function LoginForm() {
   const [username, setUsername] = useState("");
   const [code, setCode] = useState("");
-  const [keepSignedIn, setKeepSignedIn] = useState(true);
   const [usernameError, setUsernameError] = useState("");
   const [codeError, setCodeError] = useState("");
   const [codeSentTo, setCodeSentTo] = useState("");
@@ -90,6 +89,7 @@ export default function LoginForm() {
 
   function sendAgain() {
     setNote("");
+    setCodeError("");
     sendCode(codeSentTo)
       .then(() => setNote(t("login.newCodeSent")))
       .catch((error) => setCodeError(error.message));
@@ -140,18 +140,6 @@ export default function LoginForm() {
               </div>
               {usernameError && <span className="mt-2 block text-xs font-semibold text-clay">{usernameError}</span>}
             </label>
-
-            <button type="button" onClick={() => setKeepSignedIn(!keepSignedIn)} className="flex items-center gap-2 text-xs font-semibold text-ink">
-              <span
-                className={
-                  "flex size-4 items-center justify-center rounded-[5px] text-[10px] text-peach " +
-                  (keepSignedIn ? "bg-navy" : "border border-navy/30")
-                }
-              >
-                {keepSignedIn ? "✓" : ""}
-              </span>
-              {t("login.keepSignedIn")}
-            </button>
           </div>
         )}
 

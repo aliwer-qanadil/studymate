@@ -30,6 +30,7 @@ export default function PreferenceChips({ preferences, chosen, setChosen }) {
             key={preference}
             type="button"
             onClick={() => toggle(preference)}
+            aria-pressed={chosen.includes(preference)}
             className={
               "rounded-full px-5 py-3 text-[14px] font-semibold " +
               (chosen.includes(preference)
