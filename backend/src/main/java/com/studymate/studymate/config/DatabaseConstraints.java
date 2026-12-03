@@ -34,14 +34,17 @@ public class DatabaseConstraints implements ApplicationRunner {
         // Browse lists open upcoming groups by date
         create("CREATE INDEX IF NOT EXISTS study_groups_upcoming ON study_groups (status, meeting_date)");
         create("CREATE INDEX IF NOT EXISTS join_requests_by_group ON join_requests (group_id, status)");
+        // Accounts made before v0.9.3 were named after the student ID, which everyone could see.
+        // Six digits here and five in AuthService, so the two never pick the same name.
+        create("UPDATE users SET name = 'Student ' || (100000 + id) WHERE name = split_part(email, '@', 1)");
     }
 
     private void create(String sql) {
         try {
             jdbcTemplate.execute(sql);
         } catch (DataAccessException e) {
-            // Existing duplicate data would stop the index; the app still works with the service checks
-            log.warn("Could not add a database index; the service checks still apply: {}", e.getMostSpecificCause().getMessage());
+            // Existing duplicate data would stop an index; the app still works with the service checks
+            log.warn("A start-up database statement failed; the service checks still apply: {}", e.getMostSpecificCause().getMessage());
         }
     }
 }
